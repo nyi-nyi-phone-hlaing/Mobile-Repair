@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile PCB Short Codes & Repair Tips App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Myanmar', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .myanmar-text {
+      line-height: 1.78;
+    }
+
+    /* PCB Silkscreen Grid Background */
+    .pcb-grid {
+      background-color: #062118;
+      background-image:
+        radial-gradient(rgba(16, 185, 129, 0.2) 1px, transparent 1px),
+        linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+      background-size: 16px 16px, 32px 32px, 32px 32px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-[#0b1120] text-slate-900 dark:text-slate-200 antialiased transition-colors duration-200 flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600/15 dark:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+              <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+              Mobile PCB Short Codes & Repair Tips
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Smartphone Reference Designators, Symbols & Practical Troubleshooting Tricks
+            </p>
+          </div>
+        </div>
+
+        <!-- Search & Theme Toggle -->
+        <div class="flex items-center gap-2.5 w-full md:w-auto">
+          <div class="relative flex-1 md:w-80">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Code, Symbol သို့မဟုတ် Repair Tip ရှာရန်..."
+              class="w-full pl-10 pr-9 py-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition"
+            >
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <button
+              id="clearSearchBtn"
+              type="button"
+              aria-label="Clear search"
+              class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle Dark or Light Mode"
+            class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0"
+          >
+            <svg id="sunIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="moonIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation / Filter Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto pt-4 pb-1 no-scrollbar" id="categoryTabs">
+        <button data-category="all" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white whitespace-nowrap transition">
+          အားလုံး (All)
+        </button>
+        <button data-category="general" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">
+          အခြေခံ (General)
+        </button>
+        <button data-category="power" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">
+          Power & Protection
+        </button>
+        <button data-category="rf" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">
+          RF / Network လိုင်းဆွဲအား
+        </button>
+        <button data-category="display" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">
+          Display, Audio & Interface
+        </button>
+        <button data-category="tips" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 whitespace-nowrap transition">
+          Repair Tips & Tricks (အထူး)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- Components Table Section -->
+    <section id="tableSection" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm transition-colors">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          Short Codes နှင့် Schematic Symbols ဇယား
+        </h2>
+        <span id="resultCount" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-lg">
+          0 Items
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th class="py-3.5 px-4 font-semibold w-32">Short Code</th>
+              <th class="py-3.5 px-4 font-semibold w-36 text-center">Symbol</th>
+              <th class="py-3.5 px-4 font-semibold w-52">အစိတ်အပိုင်း အမည်</th>
+              <th class="py-3.5 px-4 font-semibold w-40">အပိုင်း (Section)</th>
+              <th class="py-3.5 px-4 font-semibold">ဖုန်းဘုတ်ပေါ်တွင် တွေ့ရပုံနှင့် လုပ်ဆောင်ချက်</th>
+              <th class="py-3.5 px-4 font-semibold w-28 text-right">အသေးစိတ်</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200 dark:divide-slate-800/70 text-sm"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <p class="text-slate-500 dark:text-slate-400 text-sm">ရှာဖွေထားသော Component မတွေ့ပါ။ အခြားစာလုံးဖြင့် ရှာဖွေကြည့်ပါ။</p>
+      </div>
+    </section>
+
+    <!-- Numbering System Section -->
+    <section id="numberingSection" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm transition-colors">
+      <div class="flex items-center gap-2.5 mb-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          Schematic နံပါတ်အုပ်စု (Numbering System) ခွဲခြားနည်း
+        </h3>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-4 myanmar-text">
+        Code နောက်က ဂဏန်းအုပ်စုကို ကြည့်ရုံဖြင့် မည်သည့်အပိုင်းမှ အစိတ်အပိုင်းဖြစ်ကြောင်း အလွယ်တကူ ခွဲခြားနိုင်ပါသည်-
+      </p>
+      <div id="numberingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- Expanded Repair Tips & Tricks Section -->
+    <section id="tipsSection" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            ဖုန်းပြုပြင်ရေး Repair Tips & Tricks (လက်တွေ့ အသုံးဝင်မှတ်စုများ)
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 myanmar-text">
+            Short Code များနှင့် ဆက်စပ်ပြီး ရှော့ခ်ရှာခြင်း၊ Jumper ဆက်ခြင်း၊ အားသွင်းပိုင်းနှင့် RF ပိုင်း စစ်ဆေးနည်းများ
+          </p>
+        </div>
+
+        <!-- Tip Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="tipFilterBar">
+          <button data-tip-tag="all" class="tip-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 whitespace-nowrap transition">
+            All Tips
+          </button>
+          <button data-tip-tag="jumper" class="tip-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap transition">
+            Jumper & Filter
+          </button>
+          <button data-tip-tag="power" class="tip-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap transition">
+            Short & Power
+          </button>
+          <button data-tip-tag="charging" class="tip-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap transition">
+            Charging & Temp
+          </button>
+          <button data-tip-tag="rf" class="tip-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap transition">
+            RF & Audio
+          </button>
+        </div>
+      </div>
+
+      <div id="repairTipsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-10 py-5 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Mobile PCB Short Codes & Repair Tips Reference App</span>
+      <span class="font-mono">Standalone Single-File App</span>
+    </div>
+  </footer>
+
+  <!-- Component Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/60">
+        <div class="flex items-center gap-3">
+          <span id="modalCode" class="px-2.5 py-1 rounded-md font-mono font-bold text-sm bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">FL</span>
+          <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">EMI Filter</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center">
+            <span class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Schematic Symbol</span>
+            <div id="modalSymbol" class="text-emerald-600 dark:text-emerald-400 scale-125 my-2"></div>
+          </div>
+          <div class="p-4 rounded-xl pcb-grid border border-emerald-500/30 flex flex-col items-center justify-center">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-300/90 mb-2">PCB Silkscreen</span>
+            <div id="modalSilkscreen" class="px-3 py-1.5 rounded border border-dashed border-emerald-400/60 bg-emerald-950/50 font-mono text-emerald-300 font-bold text-sm">
+              FL6001
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">လုပ်ဆောင်ချက် (Function)</h4>
+          <p id="modalDesc" class="text-sm text-slate-700 dark:text-slate-200 myanmar-text"></p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+          <h4 class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-1">
+            Repair Tip (စစ်ဆေးပြုပြင်နည်း)
+          </h4>
+          <p id="modalRepair" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 myanmar-text"></p>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button id="copyTipBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            Copy Code & Tip
+          </button>
+          <span id="copyFeedback" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden">Copied!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Inline SVG Schematic Symbols library
+     */
+    const SYMBOLS = {
+      ic: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><rect x="22" y="8" width="36" height="32" rx="2"/><line x1="12" y1="14" x2="22" y2="14"/><line x1="12" y1="24" x2="22" y2="24"/><line x1="12" y1="34" x2="22" y2="34"/><line x1="58" y1="14" x2="68" y2="14"/><line x1="58" y1="24" x2="68" y2="24"/><line x1="58" y1="34" x2="68" y2="34"/><circle cx="28" cy="14" r="1.5" fill="currentColor"/></svg>`,
+      resistor: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="8" y1="24" x2="20" y2="24"/><polyline points="20,24 24,14 31,34 38,14 45,34 52,14 56,24"/><line x1="56" y1="24" x2="72" y2="24"/></svg>`,
+      capacitor: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="8" y1="24" x2="35" y2="24"/><line x1="35" y1="10" x2="35" y2="38" stroke-width="2.5"/><line x1="45" y1="10" x2="45" y2="38" stroke-width="2.5"/><line x1="45" y1="24" x2="72" y2="24"/></svg>`,
+      inductor: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="8" y1="26" x2="18" y2="26"/><path d="M18,26 C18,14 29,14 29,26 C29,14 40,14 40,26 C40,14 51,14 51,26 C51,14 62,14 62,26"/><line x1="62" y1="26" x2="72" y2="26"/></svg>`,
+      emi_filter: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><rect x="18" y="6" width="44" height="36" rx="3" stroke-dasharray="3 2"/><line x1="8" y1="16" x2="24" y2="16"/><path d="M24,16 C24,9 32,9 32,16 C32,9 40,9 40,16 C40,9 48,9 48,16 C48,9 56,9 56,16"/><line x1="56" y1="16" x2="72" y2="16"/><line x1="8" y1="32" x2="24" y2="32"/><path d="M24,32 C24,25 32,25 32,32 C32,25 40,25 40,32 C40,25 48,25 48,32 C48,25 56,25 56,32"/><line x1="56" y1="32" x2="72" y2="32"/></svg>`,
+      ferrite: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="8" y1="24" x2="22" y2="24"/><rect x="22" y="16" width="36" height="16" rx="1"/><line x1="22" y1="24" x2="58" y2="24" stroke-width="1.5"/><line x1="58" y1="24" x2="72" y2="24"/></svg>`,
+      zener_tvs: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="10" y1="24" x2="30" y2="24"/><polygon points="30,13 30,35 48,24"/><polyline points="44,12 48,14 48,34 52,36"/><line x1="48" y1="24" x2="70" y2="24"/></svg>`,
+      thermistor: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="8" y1="24" x2="20" y2="24"/><polyline points="20,24 24,14 31,34 38,14 45,34 52,14 56,24"/><line x1="56" y1="24" x2="72" y2="24"/><polyline points="22,38 28,38 54,10"/></svg>`,
+      mosfet: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><circle cx="42" cy="24" r="16" stroke-width="1.5"/><line x1="12" y1="30" x2="33" y2="30"/><line x1="33" y1="15" x2="33" y2="33"/><line x1="37" y1="15" x2="37" y2="20"/><line x1="37" y1="22" x2="37" y2="26"/><line x1="37" y1="28" x2="37" y2="33"/><polyline points="37,17 48,17 48,6"/><polyline points="37,31 48,31 48,42"/><line x1="37" y1="24" x2="48" y2="24"/></svg>`,
+      crystal: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="10" y1="24" x2="28" y2="24"/><line x1="28" y1="12" x2="28" y2="36"/><rect x="34" y="10" width="12" height="28"/><line x1="52" y1="12" x2="52" y2="36"/><line x1="52" y1="24" x2="70" y2="24"/></svg>`,
+      connector: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><rect x="22" y="8" width="36" height="32" rx="2"/><line x1="12" y1="15" x2="22" y2="15"/><circle cx="28" cy="15" r="2"/><line x1="12" y1="24" x2="22" y2="24"/><circle cx="28" cy="24" r="2"/><line x1="12" y1="33" x2="22" y2="33"/><circle cx="28" cy="33" r="2"/><line x1="58" y1="15" x2="68" y2="15"/><circle cx="52" cy="15" r="2"/><line x1="58" y1="24" x2="68" y2="24"/><circle cx="52" cy="24" r="2"/><line x1="58" y1="33" x2="68" y2="33"/><circle cx="52" cy="33" r="2"/></svg>`,
+      testpoint: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="16" y1="24" x2="36" y2="24"/><circle cx="44" cy="24" r="8"/><circle cx="44" cy="24" r="3" fill="currentColor"/></svg>`,
+      amplifier: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="10" y1="24" x2="24" y2="24"/><polygon points="24,10 24,38 56,24"/><line x1="56" y1="24" x2="70" y2="24"/></svg>`,
+      duplexer: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><rect x="22" y="8" width="36" height="32" rx="2"/><line x1="10" y1="24" x2="22" y2="24"/><line x1="58" y1="16" x2="70" y2="16"/><line x1="58" y1="32" x2="70" y2="32"/></svg>`,
+      antenna: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><line x1="40" y1="42" x2="40" y2="14"/><polyline points="24,10 40,24 56,10"/><line x1="24" y1="10" x2="56" y2="10"/></svg>`,
+      mic_spk: `<svg viewBox="0 0 80 48" class="w-16 h-10 stroke-current fill-none" stroke-width="2"><circle cx="40" cy="24" r="13"/><line x1="53" y1="10" x2="53" y2="38" stroke-width="2.5"/><line x1="12" y1="19" x2="28" y2="19"/><line x1="12" y1="29" x2="28" y2="29"/></svg>`
+    };
+
+    /**
+     * Mobile PCB Components Data
+     */
+    const COMPONENTS = [
+      {
+        code: 'U',
+        example: 'U1000, U3001',
+        name: 'Integrated Circuit (IC)',
+        category: 'general',
+        categoryLabel: 'General / Core',
+        symbolKey: 'ic',
+        desc: 'CPU, UFS/eMMC, PMIC, Audio IC, Charging IC အားလုံးကို U ဖြင့် ရေးသားပါသည်။',
+        repairTip: 'IC ကို မဖြုတ်ခင် ဘေးပတ်လည်ရှိ Capacitor များ Short ကျနေခြင်း ရှိ/မရှိ Diode Mode ဖြင့် အရင်စစ်ဆေးပါ။'
+      },
+      {
+        code: 'R',
+        example: 'R1005, R2012',
+        name: 'Resistor',
+        category: 'general',
+        categoryLabel: 'General / Passive',
+        symbolKey: 'resistor',
+        desc: 'လျှပ်စီးကြောင်း ထိန်းညှိခြင်းနှင့် I2C/SPI Data line များတွင် Pull-up / Pull-down အဖြစ် အသုံးပြုသည်။',
+        repairTip: 'Pull-up Resistor ပြတ်နေပါက Touch, Camera, Fingerprint သို့မဟုတ် Sensor များ မအလုပ်လုပ်တတ်ပါ။'
+      },
+      {
+        code: 'C',
+        example: 'C3010, C4002',
+        name: 'Capacitor (SMD)',
+        category: 'general',
+        categoryLabel: 'General / Passive',
+        symbolKey: 'capacitor',
+        desc: 'ဗို့အားတည်ငြိမ်စေရန်နှင့် Noise စစ်ထုတ်ရန် Power line နှင့် Ground ကြား ခွဆက်ထားသည်။',
+        repairTip: 'Full Short / Half Short ဖြစ်လျှင် အပျက်အများဆုံး အစိတ်အပိုင်း ဖြစ်သည်။ ဖြုတ်ထုတ်ပြီး Short ပျောက်/မပျောက် တိုင်းပါ။'
+      },
+      {
+        code: 'L',
+        example: 'L3001, L5002',
+        name: 'Inductor / Power Coil',
+        category: 'power',
+        categoryLabel: 'Power / PMIC',
+        symbolKey: 'inductor',
+        desc: 'PMIC နှင့် Backlight IC အနီးတွင် တွေ့ရသော Buck / Boost Coil တုံးများ ဖြစ်သည်။',
+        repairTip: 'Backlight Coil ပြတ်လျှင် Display အလင်းမလာပါ။ CPU Buck Coil များ လွတ်/ကွဲလျှင် ပါဝါမနိုးနိုင်ပါ။'
+      },
+      {
+        code: 'FL',
+        example: 'FL6001, FL6004',
+        name: 'EMI Filter (Dual Coil)',
+        category: 'display',
+        categoryLabel: 'Display / Interface',
+        symbolKey: 'emi_filter',
+        desc: 'Display, Camera, Touch connector ဘေးတွင် တန်းစီနေသော ခြေ ၄ ချောင်းပါ အမည်းရောင် အတုံးလေးများ။',
+        repairTip: 'ပြတ်နေပါက Display/Touch/Camera ပြဿနာ ဖြစ်တတ်သည်။ Parallel Line ၂ ခု ဖြတ်စီးသဖြင့် Jumper ဆက်နိုင်သည်။'
+      },
+      {
+        code: 'FB / LB',
+        example: 'FB2001, LB4005',
+        name: 'Ferrite Bead / Line Bead',
+        category: 'power',
+        categoryLabel: 'Power / Audio',
+        symbolKey: 'ferrite',
+        desc: 'Power line နှင့် Audio (Speaker/Mic) လိုင်းများတွင် High-frequency noise စစ်ထုတ်သည့် Coil အသေး။',
+        repairTip: 'အသံမထွက်ခြင်း သို့မဟုတ် Mic အသံမဝင်ခြင်း ဖြစ်ပါက Connector အနီး FB/LB ပြတ်/မပြတ် စစ်ဆေးပါ။'
+      },
+      {
+        code: 'DZ / TV / ESD',
+        example: 'DZ3001, ESD501',
+        name: 'Zener / TVS / ESD Diode',
+        category: 'power',
+        categoryLabel: 'Protection / Power',
+        symbolKey: 'zener_tvs',
+        desc: 'အားသွင်းပေါက်၊ ခလုတ်နှင့် Connector များဘေးတွင် Static ရှော့ခ်ကာကွယ်ပေးသော ခြေ ၂ ချောင်းပါ Diode။',
+        repairTip: 'Short ဖြစ်လျှင် ပါဝါမနိုးခြင်း၊ အားသွင်းပေါက် ရှော့ခ်ကျခြင်း ဖြစ်တတ်သည်။ ဖြုတ်ထုတ်လိုက်ရုံဖြင့် ပြန်ကောင်းတတ်သည်။'
+      },
+      {
+        code: 'TH / RT',
+        example: 'TH3000, RT4001',
+        name: 'Thermistor (Temp Sensor)',
+        category: 'power',
+        categoryLabel: 'Power / Charging',
+        symbolKey: 'thermistor',
+        desc: 'Battery connector နှင့် Charging IC အနီးတွင် ပါဝင်သော အပူချိန်တိုင်း Resistor (NTC)။',
+        repairTip: 'ပျက်နေပါက "Temperature too low / high" ပြပြီး အားမဝင်ပါ။ ဖြုတ်ထားရုံဖြင့် မရဘဲ တန်ဖိုးတူ ပြန်ထည့်ပေးရမည်။'
+      },
+      {
+        code: 'Q',
+        example: 'Q3001, Q4002',
+        name: 'Transistor / MOSFET',
+        category: 'power',
+        categoryLabel: 'Power / Switching',
+        symbolKey: 'mosfet',
+        desc: 'Power လမ်းကြောင်းများကို အဖွင့်/အပိတ် လုပ်ပေးခြင်း (OVP / Load Switch)။',
+        repairTip: 'အားသွင်းပိုင်း OVP MOSFET ပျက်လျှင် Charging IC ဆီ ဗို့အားမရောက်ဘဲ အားမဝင်တော့ပါ။'
+      },
+      {
+        code: 'Y / X / OSC',
+        example: 'Y1000, X3001',
+        name: 'Crystal Oscillator',
+        category: 'general',
+        categoryLabel: 'General / Clock',
+        symbolKey: 'crystal',
+        desc: '19.2MHz, 26MHz, 32.768kHz စတဲ့ Clock ကြိမ်နှုန်း ထုတ်ပေးသော သတ္တုတုံးလေးများ။',
+        repairTip: '32.768kHz ပျက်လျှင် ပါဝါမနိုးခြင်း၊ RF Crystal ပျက်လျှင် No Service ဖြစ်တတ်သည်။'
+      },
+      {
+        code: 'J / CON',
+        example: 'J6001, CON501',
+        name: 'FPC Connector',
+        category: 'display',
+        categoryLabel: 'Display / Interface',
+        symbolKey: 'connector',
+        desc: 'LCD, Touch, Battery, Camera, Charging Flex ကြိုးများ ထိုးရသော ခေါင်းအိမ်များ။',
+        repairTip: 'ရေဝင်၍ ဆားပေါက်ခြင်း သို့မဟုတ် Pin လွတ်ခြင်း ရှိ/မရှိ မှန်ဘီလူးဖြင့် စစ်ပြီး GR တိုင်းပါ။'
+      },
+      {
+        code: 'TP',
+        example: 'TP101, TP_EDL',
+        name: 'Test Point',
+        category: 'general',
+        categoryLabel: 'General / Debug',
+        symbolKey: 'testpoint',
+        desc: 'Voltage တိုင်းရန်နှင့် Boot / EDL mode ဝင်ရန် ဘုတ်ပေါ်က ရွှေရောင် အဝိုင်းပြား အစက်လေးများ။',
+        repairTip: 'Qualcomm EDL Mode ဝင်ရာတွင် သတ်မှတ် TP နှစ်ခုကို ထောက်ပြီး USB ကြိုးချိတ်ဆက်နိုင်သည်။'
+      },
+      {
+        code: 'PA / LNA / FEM',
+        example: 'PA701, LNA802, FEM801',
+        name: 'RF Amplifier & Front-End Module',
+        category: 'rf',
+        categoryLabel: 'RF / Network',
+        symbolKey: 'amplifier',
+        desc: 'Cellular / Wi-Fi / GPS Signal ကို ချဲ့ပေးခြင်းနှင့် Switch/Filter ပေါင်းစပ်ထားသော RF IC များ။',
+        repairTip: 'PA သည် Main Power Line ကို သုံးသဖြင့် ရေဝင်လျှင် Short ကျတတ်ပြီး လိုင်းအားနည်းခြင်း/ပျောက်ခြင်း ဖြစ်တတ်သည်။'
+      },
+      {
+        code: 'DUP / SAW / CPL',
+        example: 'DUP701, SAW705, CPL701',
+        name: 'Duplexer, SAW Filter & Coupler',
+        category: 'rf',
+        categoryLabel: 'RF / Network',
+        symbolKey: 'duplexer',
+        desc: 'TX/RX ခွဲခြားခြင်း၊ Frequency လှိုင်းစစ်ထုတ်ခြင်းနှင့် Signal အား ထိန်းညှိပေးသော RF အစိတ်အပိုင်းများ။',
+        repairTip: 'ပြုတ်ကျထားသော ဖုန်းများတွင် ကြွေသား Duplexer / Filter အက်ကွဲပြီး လိုင်းပျောက်တတ်သည်။'
+      },
+      {
+        code: 'ANT',
+        example: 'ANT701, ANT802',
+        name: 'Antenna Contact / Pad',
+        category: 'rf',
+        categoryLabel: 'RF / Network',
+        symbolKey: 'antenna',
+        desc: 'Network, Wi-Fi, GPS, NFC လိုင်းတိုင်ကြိုး သို့မဟုတ် ဘော်ဒီနှင့် ထိသည့် ရွှေရောင် ငုတ်လေးများ။',
+        repairTip: 'နောက်ဖုံးပြန်ပိတ်ချိန် ငုတ်ပိန်နေလျှင် လိုင်းဆွဲအား ကျဆင်းမည်။ Coaxial Cable ကြိုး ထိုင်/မထိုင် စစ်ပါ။'
+      },
+      {
+        code: 'MIC / SPK / REC',
+        example: 'MIC501, SPK502, REC503',
+        name: 'Mic, Speaker & Receiver',
+        category: 'display',
+        categoryLabel: 'Audio / Interface',
+        symbolKey: 'mic_spk',
+        desc: 'မိုက်ခရိုဖုန်း၊ စပီကာနှင့် ဖုန်းပြောနားထောင်စပီကာ ငုတ်များ။',
+        repairTip: 'ငုတ်နှစ်ဖက်၏ Diode Reading ကို နှိုင်းယှဉ်တိုင်းပါ။ Digital Mic ကို အပူပေးရာတွင် သတိထားပါ။'
+      }
+    ];
+
+    /**
+     * Numbering Groups Data
+     */
+    const NUMBERING_GROUPS = [
+      {
+        range: '1000 / 2000',
+        examples: 'U1000, C1005, R2010',
+        title: 'CPU (AP) & Memory',
+        description: 'Processor (CPU), RAM နှင့် UFS / eMMC Storage ပတ်ဝန်းကျင်ရှိ အစိတ်အပိုင်းများ',
+        badge: 'text-blue-600 dark:text-blue-400'
+      },
+      {
+        range: '3000 / 4000',
+        examples: 'U3000, L4001, TH3000',
+        title: 'PMIC & Charging',
+        description: 'Power Management IC၊ Charging IC၊ OVP နှင့် ဘက်ထရီ/အားသွင်းပိုင်း အစိတ်အပိုင်းများ',
+        badge: 'text-amber-600 dark:text-amber-400'
+      },
+      {
+        range: '5000 / 6000',
+        examples: 'U5000, FL6002, J6001',
+        title: 'Display, Camera & Audio',
+        description: 'LCD Display၊ Backlight၊ ကင်မရာ၊ Touch၊ စပီကာနှင့် မိုက်ခရိုဖုန်း ပိုင်းဆိုင်ရာများ',
+        badge: 'text-emerald-600 dark:text-emerald-400'
+      },
+      {
+        range: '7000 - 9000',
+        examples: 'U7000, PA701, C8010',
+        title: 'RF, Wi-Fi & GPS',
+        description: '2G/3G/4G/5G ဖုန်းလိုင်း၊ Wi-Fi, Bluetooth နှင့် GPS လိုင်းဆွဲအားပိုင်း အစိတ်အပိုင်းများ',
+        badge: 'text-purple-600 dark:text-purple-400'
+      }
+    ];
+
+    /**
+     * Expanded Repair Tips & Tricks Data
+     */
+    const REPAIR_TIPS = [
+      {
+        code: 'FL (EMI Filter) Jumper Rule',
+        tag: 'jumper',
+        tagLabel: 'Jumper & Filter',
+        title: 'ခြေ ၄ ချောင်းပါ Filter ပြတ်လျှင် Jumper ဆက်နည်း',
+        detail: 'Display, Touch, Camera ဘေးရှိ FL သည် အပြိုင်လမ်းကြောင်း (Line 1, Line 2) ၂ ခု ဖြတ်စီးသည်။ ပြတ်နေပါက ခြေထောက်ချင်း တိုက်ရိုက် Jumper ဆက်နိုင်သော်လည်း အလျားအရမ်းမရှည်စေရန် သတိပြုပါ။',
+        trick: 'Trick: Jumper ကြိုးကို အနီးဆုံး Pad နှစ်ခုကြား တိုတိုတုတ်တုတ် ဆက်ပြီး UV Glue ဖြင့် ဖုံးအုပ်ထားပါ။'
+      },
+      {
+        code: 'TH / RT Thermistor Trick',
+        tag: 'charging',
+        tagLabel: 'Charging & Temp',
+        title: 'Temp High / Low ပြပြီး အားမဝင်လျှင် စစ်ဆေးနည်း',
+        detail: 'Battery Connector သို့မဟုတ် Charging IC အနီးရှိ TH / RT (NTC Thermistor) ပျက်လျှင် ဖုန်းက အားမဝင်တော့ပါ။ ဖြုတ်ထားရုံ (Open) ဖြင့် မရဘဲ 10kΩ သို့မဟုတ် 100kΩ တန်ဖိုးတူ ပြန်ထည့်ပေးရသည်။',
+        trick: 'Trick: တန်ဖိုးတူ ဘုတ်ပျက်တစ်ခုခုမှ ဖြုတ်ယူပြီး Ohm Scale ဖြင့် တိုင်းကြည့်ပြီးမှ ပြန်တပ်ပါ။'
+      },
+      {
+        code: 'DZ / ESD Diode Short Trick',
+        tag: 'power',
+        tagLabel: 'Short & Power',
+        title: 'Main Line / Charging Short ကျလျှင် အမြန်ရှာနည်း',
+        detail: 'Power Line သို့မဟုတ် USB/Button လမ်းကြောင်းပေါ်ရှိ DZ / ESD Diode များ Short ဖြစ်လျှင် ပါဝါမနိုးခြင်း သို့မဟုတ် အားသွင်းပေါက် အပူတက်ခြင်း ဖြစ်တတ်သည်။ Ground နှင့် ခွဆက်ထားသဖြင့် ဖြုတ်ထုတ်စမ်းသပ်နိုင်သည်။',
+        trick: 'Trick: Diode ကို ဖြုတ်လိုက်ပြီး Short ပျောက်သွားလျှင် ဖုန်းပုံမှန်အတိုင်း ပြန်သုံးနိုင်သည်။'
+      },
+      {
+        code: 'Half Short vs Full Short',
+        tag: 'power',
+        tagLabel: 'Short & Power',
+        title: 'DC Power Supply ဖြင့် Short ရှာဖွေနည်း',
+        detail: 'Full Short (0.00Ω / 0.00V ကျခြင်း) ဖြစ်လျှင် DC Supply ဗို့အားကို 1V - 2V ခန့်မှ စတင်ပြီး Current ကို 1A - 2A ထား၍ Rosin Smoke သို့မဟုတ် Thermal Camera ဖြင့် အပူတက်သော Capacitor / IC ကို ရှာပါ။',
+        trick: 'Trick: ဗို့အားကို တစ်ဟုန်ထိုး 4.2V မတင်ဘဲ ဖြည်းဖြည်းချင်း တင်ခြင်းဖြင့် CPU/PMIC ထပ်မံပျက်စီးမှုကို ကာကွယ်ပါ။'
+      },
+      {
+        code: 'VBUS / OVP Charging Check',
+        tag: 'charging',
+        tagLabel: 'Charging & Temp',
+        title: 'အားသွင်းကြိုးထိုးလျှင် 5V/9V ဝင်သော်လည်း အားမတက်လျှင်',
+        detail: 'USB Connector မှ ဝင်လာသော 5V/9V သည် OVP (Q / U) ကို ဖြတ်ပြီး Charging IC (U) ဆီ ရောက်/မရောက် တိုင်းပါ။ Charging IC ထွက် VPH_PWR / VSYS ဗို့အား 3.7V - 4.2V ရှိ/မရှိ စစ်ဆေးပါ။',
+        trick: 'Trick: Battery Connector မှ CC / ID / NTC လမ်းကြောင်းများ မှန်ကန်မှသာ ဘက်ထရီကို မှန်ကန်စွာ သိရှိပြီး အားအပြည့်သွင်းနိုင်မည်။'
+      },
+      {
+        code: 'RF No Service & Baseband Trick',
+        tag: 'rf',
+        tagLabel: 'RF & Audio',
+        title: 'ဖုန်းလိုင်းမတက် (No Service) ဖြစ်လျှင် အဆင့်လိုက် စစ်ဆေးနည်း',
+        detail: '1) *#06# ဖြင့် IMEI / Baseband ပေါ်/မပေါ် အရင်စစ်ပါ။ Baseband မပေါ်လျှင် Modem / PMIC / Clock ပိုင်းဖြစ်နိုင်သည်။ 2) Baseband ရှိပြီး လိုင်းမတက်လျှင် ANT, PA, FEM, Duplexer နှင့် RF Clock ကို စစ်ဆေးပါ။',
+        trick: 'Trick: SIM Slot ငုတ်များ၏ Diode Reading (GR) ကို နှိုင်းယှဉ်တိုင်းတာခြင်းဖြင့် SIM လမ်းကြောင်း ပြတ်/မပြတ် ချက်ချင်းသိနိုင်သည်။'
+      }
+    ];
+
+    // State
+    let activeCategory = 'all';
+    let activeTipTag = 'all';
+    let searchQuery = '';
+
+    // DOM Elements
+    const tableBody = document.getElementById('tableBody');
+    const resultCount = document.getElementById('resultCount');
+    const emptyState = document.getElementById('emptyState');
+    const tableSection = document.getElementById('tableSection');
+    const numberingSection = document.getElementById('numberingSection');
+    const tipsSection = document.getElementById('tipsSection');
+    const numberingGrid = document.getElementById('numberingGrid');
+    const repairTipsGrid = document.getElementById('repairTipsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const categoryTabs = document.getElementById('categoryTabs');
+    const tipFilterBar = document.getElementById('tipFilterBar');
+
+    // Modal Elements
+    const detailModal = document.getElementById('detailModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const copyTipBtn = document.getElementById('copyTipBtn');
+    const copyFeedback = document.getElementById('copyFeedback');
+    let currentModalItem = null;
+
+    // Theme Toggle
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+
+    function applyTheme(theme) {
+      const htmlEl = document.documentElement;
+      if (theme === 'light') {
+        htmlEl.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      } else {
+        htmlEl.classList.add('dark');
+        moonIcon.classList.add('hidden');
+        sunIcon.classList.remove('hidden');
+      }
+      try {
+        localStorage.setItem('pcb_app_theme', theme);
+      } catch (_) {}
+    }
+
+    let savedTheme = 'dark';
+    try {
+      savedTheme = localStorage.getItem('pcb_app_theme') || 'dark';
+    } catch (_) {}
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    });
+
+    function getCategoryBadgeClass(category) {
+      const map = {
+        general: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30',
+        power: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+        rf: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
+        display: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+      };
+      return map[category] || 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700';
+    }
+
+    function renderTable() {
+      const q = searchQuery.toLowerCase().trim();
+
+      if (activeCategory === 'tips') {
+        tableSection.classList.add('hidden');
+        numberingSection.classList.add('hidden');
+        tipsSection.classList.remove('hidden');
+        resultCount.textContent = 'Tips Mode';
+        return;
+      }
+
+      tableSection.classList.remove('hidden');
+      numberingSection.classList.toggle('hidden', activeCategory !== 'all');
+      tipsSection.classList.remove('hidden');
+
+      const filtered = COMPONENTS.filter(item => {
+        const matchesCat = activeCategory === 'all' || item.category === activeCategory;
+        const matchesQuery = !q ||
+          item.code.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q) ||
+          item.repairTip.toLowerCase().includes(q) ||
+          item.example.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      resultCount.textContent = `${filtered.length} Items`;
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tableBody.innerHTML = filtered.map(item => {
+        const idx = COMPONENTS.indexOf(item);
+        return `
+          <tr data-index="${idx}" class="hover:bg-slate-100/80 dark:hover:bg-slate-800/60 cursor-pointer transition group">
+            <td class="py-3.5 px-4 align-middle">
+              <div class="font-mono font-bold text-sm sm:text-base text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">${item.code}</div>
+              <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${item.example}</div>
+            </td>
+            <td class="py-3.5 px-4 align-middle">
+              <div class="mx-auto w-24 h-12 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                ${SYMBOLS[item.symbolKey] || ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-4 align-middle font-semibold text-slate-900 dark:text-slate-100">${item.name}</td>
+            <td class="py-3.5 px-4 align-middle">
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-medium border ${getCategoryBadgeClass(item.category)}">
+                ${item.categoryLabel}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 align-middle text-slate-600 dark:text-slate-300 myanmar-text">${item.desc}</td>
+            <td class="py-3.5 px-4 align-middle text-right">
+              <button type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 group-hover:bg-emerald-600 group-hover:text-white transition">
+                ကြည့်ရန်
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderNumbering() {
+      numberingGrid.innerHTML = NUMBERING_GROUPS.map(g => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-mono font-bold text-sm ${g.badge}">${g.range}</span>
+            <span class="font-mono text-[11px] text-slate-400">${g.examples}</span>
+          </div>
+          <div class="font-bold text-slate-900 dark:text-white text-sm mb-1">${g.title}</div>
+          <p class="text-xs text-slate-600 dark:text-slate-400 myanmar-text">${g.description}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderRepairTips() {
+      const q = searchQuery.toLowerCase().trim();
+      const filteredTips = REPAIR_TIPS.filter(tip => {
+        const matchesTag = activeTipTag === 'all' || tip.tag === activeTipTag;
+        const matchesQuery = !q ||
+          tip.code.toLowerCase().includes(q) ||
+          tip.title.toLowerCase().includes(q) ||
+          tip.detail.toLowerCase().includes(q) ||
+          tip.trick.toLowerCase().includes(q);
+        return matchesTag && matchesQuery;
+      });
+
+      if (filteredTips.length === 0) {
+        repairTipsGrid.innerHTML = `
+          <div class="col-span-full p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-500 dark:text-slate-400">
+            ရှာဖွေမှုနှင့် ကိုက်ညီသော Repair Tip မတွေ့ပါ။
+          </div>
+        `;
+        return;
+      }
+
+      repairTipsGrid.innerHTML = filteredTips.map(tip => `
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                ${tip.code}
+              </span>
+              <span class="text-[11px] font-medium text-slate-400">${tip.tagLabel}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base myanmar-text">${tip.title}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 myanmar-text">${tip.detail}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-300 myanmar-text">
+            ${tip.trick}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openModal(index) {
+      const item = COMPONENTS[index];
+      if (!item) return;
+      currentModalItem = item;
+
+      document.getElementById('modalCode').textContent = item.code;
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalSymbol').innerHTML = SYMBOLS[item.symbolKey] || '';
+      document.getElementById('modalSilkscreen').textContent = item.example.split(',')[0].trim();
+      document.getElementById('modalDesc').textContent = item.desc;
+      document.getElementById('modalRepair').textContent = item.repairTip;
+      copyFeedback.classList.add('hidden');
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      detailModal.classList.add('hidden');
+      detailModal.classList.remove('flex');
+      currentModalItem = null;
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchQuery.length === 0);
+      renderTable();
+      renderRepairTips();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderTable();
+      renderRepairTips();
+      searchInput.focus();
+    });
+
+    categoryTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-emerald-600', 'text-white', 'font-semibold');
+        b.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+      });
+      btn.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+      btn.classList.add('bg-emerald-600', 'text-white', 'font-semibold');
+
+      activeCategory = btn.dataset.category;
+      renderTable();
+    });
+
+    tipFilterBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tip-filter-btn');
+      if (!btn) return;
+
+      document.querySelectorAll('.tip-filter-btn').forEach(b => {
+        b.classList.remove('bg-amber-500', 'text-slate-950', 'font-semibold');
+        b.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+      });
+      btn.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'font-medium');
+      btn.classList.add('bg-amber-500', 'text-slate-950', 'font-semibold');
+
+      activeTipTag = btn.dataset.tipTag;
+      renderRepairTips();
+    });
+
+    tableBody.addEventListener('click', (e) => {
+      const row = e.target.closest('tr[data-index]');
+      if (!row) return;
+      openModal(Number(row.dataset.index));
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    copyTipBtn.addEventListener('click', () => {
+      if (!currentModalItem) return;
+      const text = `${currentModalItem.code} (${currentModalItem.name})\n${currentModalItem.desc}\nTip: ${currentModalItem.repairTip}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        copyFeedback.classList.remove('hidden');
+        setTimeout(() => copyFeedback.classList.add('hidden'), 1800);
+      } catch (_) {}
+      document.body.removeChild(ta);
+    });
+
+    renderNumbering();
+    renderTable();
+    renderRepairTips();
+  </script>
+</body>
+</html>
